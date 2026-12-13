@@ -30,3 +30,18 @@ When asked to finish, close out or complete a backlog feature, read the file com
 When asked to create, update or restructure an instruction file or skill, or to generate IDE shortcuts for instructions, read the file completely and follow it:
 - 'creating-instructions/SKILL.md' — Naming, bullet-point rules, single-focus workflow, catalog entry format, IDE wrappers
 - Keywords: create instruction, new instruction, update instruction, instruction from this chat, shortcut-links
+
+## Checking search speed
+When asked whether search is fast enough or to run the 10,000-note speed check, read the file completely and follow it:
+- 'use-search-benchmark.agent.md' — Run `tools/search_benchmark.py`, report PASS or FAIL and timings
+- Keywords: search speed, benchmark, 10,000 notes, 500 ms, performance
+
+## Backing up the database
+When asked to back up the SQLite database, read the file completely and follow it:
+- 'use-sqlite-backup.agent.md' — Run `tools/sqlite_backup.py`, verify integrity, prune old backups
+- Keywords: backup, SQLite backup, daily backup, snapshot database
+
+## Summarising the backlog
+When asked for task counts or effort estimates from the backlog, read the file completely and follow it:
+- 'use-backlog-summary.agent.md' — Run `tools/backlog_summary.py`, report tasks and days by phase, priority or size
+- Keywords: how many tasks, effort, estimate, days remaining, backlog summary
