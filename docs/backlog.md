@@ -13,7 +13,7 @@ Source: [project_spec.md](project_spec.md) (Draft v1). Scope: **Phase 1 lean MVP
 
 ## Phase 1: Setup
 
-- [ ] **P0 · S** Create the repo layout: `frontend/`, `backend/`, `deploy/`, `docs/`
+- [ ] **P0 · S** Create the repo layout: `frontend/`, `backend/`, `deploy/`, `docs/` [#1]
 - [ ] **P0 · M** Scaffold the backend: FastAPI app, config loading from environment variables, health endpoint
 - [ ] **P0 · M** Scaffold the frontend: React + Vite, router, API client wrapper, base layout
 - [ ] **P0 · M** Set up SQLite access and a migration tool (e.g. Alembic)
