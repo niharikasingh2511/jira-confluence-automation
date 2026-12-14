@@ -4,10 +4,22 @@
 - **Documents**: [specification.md](./specification.md),
   [constitution.md](./constitution.md)
 
+## Owner Approval
+
+**Approved**: 2026-12-14
+
+The project owner approved the proposed MVP baseline by instructing the
+implementation to proceed. The approval covers the MVP scope, user roles,
+Jira/Confluence Cloud-only target, supported workflows, 90-day retention,
+performance and deployment targets, and the security assumptions recorded in
+the proposed answers below.
+
+The branch identifier remains `[001-jira-confluence-mvp]` for planning.
+This approval does not replace the required M0 integration research or M0
+contract/data-model artifacts.
+
 **Review outcome**: The documents agree on the frontend, backend, and database
-stack. Recommended defaults for every open issue are recorded below. Since the
-user supplied only the product name and technology stack, these answers are
-proposals—not confirmed business decisions—and should remain easy to revise.
+stack. The proposed answers below are recorded as the approved MVP baseline.
 
 The original review questions are grouped by implementation impact. The
 proposed answers at the end of this file resolve them for a draft plan.
@@ -36,8 +48,8 @@ input supplied only the project name and technology stack.
 **References**: Out of Scope; Assumption A-002; Needs Clarification Before
 Planning.
 
-The draft assumes Jira Cloud and Confluence Cloud while deferring Data Center,
-but the deployment target is not confirmed.
+The planning draft assumes Jira Cloud and Confluence Cloud while deferring
+Data Center; the owner approved this Cloud-only target in the MVP baseline.
 
 **Questions**
 
@@ -608,7 +620,7 @@ are not claims about requirements the user has confirmed.
 
 ## Adoption
 
-These answers close the clarification review as a proposed baseline, not as
-verified stakeholder requirements. The proposed baseline is reflected in
+These answers record the approved MVP baseline reflected in
 [specification.md](./specification.md) and [constitution.md](./constitution.md).
-The project owner should approve or revise it before implementation.
+The owner-approved baseline must be revised explicitly if later implementation
+research or stakeholder decisions require changes.

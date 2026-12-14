@@ -4,17 +4,17 @@
 
 **Created**: 2026-12-14
 
-**Status**: Draft — proposed defaults pending owner confirmation
+**Status**: Owner-approved MVP baseline — implementation research and
+contract artifacts remain pending
 
 **Input**: User description: "Create a detailed SpecKit specification for my Jira/Confluence automation project. Tech stack: React 18 + Vite frontend, Node.js + Express backend, PostgreSQL 15 database via Docker."
 
 ## Scope
 
-This draft defines a single-organization web application for authenticated
+This specification defines a single-organization web application for authenticated
 operators to create Jira issues, create Confluence pages, and link an issue to
-a page. These product choices are proposed defaults based only on the project
-name and supplied technology stack; they are not confirmed stakeholder
-requirements. See [clarify.md](./clarify.md) for the complete decision record.
+a page. These product choices were approved on 2026-12-14 as the MVP baseline.
+See [clarify.md](./clarify.md) for the complete decision record.
 Before implementation, each independently deployable workflow will receive a
 focused Spec Kit feature specification.
 
@@ -403,6 +403,6 @@ details in the run history.
 - **A-013**: Automated tests use deterministic mocks and dedicated
   non-production Atlassian Cloud sites maintained by project Admins;
   production credentials/data are never used in automated tests.
-- **A-014**: All product decisions above are proposed defaults derived from
-  the project name and supplied stack, not user-confirmed requirements. The
-  owner should approve or revise them before implementation.
+- **A-014**: All product decisions above are the owner-approved MVP baseline
+  recorded on 2026-12-14. They remain subject to explicit revision through
+  later implementation research or stakeholder decisions.

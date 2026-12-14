@@ -4,9 +4,9 @@
 - **Constitution**: [constitution.md](./constitution.md)
 - **Branch**: `[001-jira-confluence-mvp]` *(proposed identifier)*
 
-> All tasks are unchecked. The product assumptions remain proposals until the
-> owner approves them. Do not implement Atlassian writes before Phase 0 and
-> the safe-write gates pass.
+> T001 is complete: the owner approved the proposed MVP baseline. T002-T048
+> remain unchecked. Do not implement Atlassian writes before the remaining
+> Phase 0 gates and safe-write gates pass.
 
 ## Task Format
 
@@ -23,7 +23,7 @@
 [clarify.md](./clarify.md). This phase blocks implementation of external
 writes.
 
-- [ ] T001 Record owner approval or revisions for the proposed product
+- [x] T001 Record owner approval or revisions for the proposed product
   decisions in `spec/clarify.md` and `spec/specification.md`.
   - **Acceptance**: The owner has explicitly approved or revised the MVP
     scope, users/roles, Cloud-only target, supported workflows, retention,
