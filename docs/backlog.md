@@ -22,7 +22,7 @@ Source: [project_spec.md](project_spec.md) (Draft v1). Scope: **Phase 1 lean MVP
 - [ ] **P0 · S** Create an FTS5 virtual table for note titles and bodies, with sync triggers
 - [ ] **P1 · S** Add linting and formatting (ruff, ESLint, Prettier) and pre-commit hooks
 - [ ] **P1 · S** Add a `.env.example` listing every setting, and a `.gitignore` that excludes `.env` and the database file
-- [ ] **P1 · S** Add a seed script that creates the manager user and the default templates
+- [ ] **P1 · S** Add a seed script that creates the manager user and the default templates — Approach 3
 - [ ] **P2 · S** Add a CI workflow that runs lint and tests on every push
 
 ## Phase 2: Core Features
@@ -38,7 +38,7 @@ Source: [project_spec.md](project_spec.md) (Draft v1). Scope: **Phase 1 lean MVP
 - [ ] **P1 · M** Build the manager's user and allow-list management screen
 
 ### 2.2 Notes and editor (FR-1 to FR-4)
-- [ ] **P0 · M** Build `/api/notes` (list, create) and `/api/notes/{id}` (read, update, delete) with permission checks
+- [ ] **P0 · M** Build `/api/notes` (list, create) and `/api/notes/{id}` (read, update, delete) with permission checks — Approach 3
 - [ ] **P0 · M** Add list filters for folder, tag and visibility
 - [ ] **P0 · L** Build the editor page with CodeMirror and live preview (headings, lists, checkboxes, code blocks, tables, links)
 - [ ] **P0 · S** Render Markdown with `markdown-it` and sanitize the output against XSS
@@ -55,7 +55,7 @@ Source: [project_spec.md](project_spec.md) (Draft v1). Scope: **Phase 1 lean MVP
 - [ ] **P1 · S** Add tag and folder filters to the note list
 
 ### 2.4 Search (FR-10, FR-11)
-- [ ] **P0 · M** Build `/api/search?q=` using FTS5 with ranking and highlighted snippets
+- [ ] **P0 · M** Build `/api/search?q=` using FTS5 with ranking and highlighted snippets — Approach 3
 - [ ] **P0 · M** Filter search results by permission inside the query, not after it
 - [ ] **P1 · M** Build the search UI with a results list and highlighted snippets
 - [ ] **P1 · S** Handle special characters and empty queries safely
@@ -95,18 +95,18 @@ Source: [project_spec.md](project_spec.md) (Draft v1). Scope: **Phase 1 lean MVP
 ## Phase 4: Testing
 
 - [ ] **P0 · M** Set up backend tests (pytest) with a temporary database and a fake logged-in user fixture
-- [ ] **P0 · L** Write a permission test matrix covering manager and member across private, shared, own and others' notes, for list, read, edit, delete, search and export
+- [ ] **P0 · L** Write a permission test matrix covering manager and member across private, shared, own and others' notes, for list, read, edit, delete, search and export — Approach 3
 - [ ] **P0 · M** Test that a non-allow-listed email cannot sign in
-- [ ] **P0 · M** Test that XSS payloads in Markdown are sanitized in the preview and in PDF export
-- [ ] **P1 · M** Test the version snapshot, debounce and restore behavior
-- [ ] **P1 · M** Test search ranking, snippets and permission filtering
+- [ ] **P0 · M** Test that XSS payloads in Markdown are sanitized in the preview and in PDF export — Approach 3
+- [ ] **P1 · M** Test the version snapshot, debounce and restore behavior — Approach 3
+- [ ] **P1 · M** Test search ranking, snippets and permission filtering — Approach 3
 - [ ] **P1 · S** Test CSRF rejection on state-changing requests
-- [ ] **P1 · M** Write frontend component tests for the editor, autosave state and folder tree
-- [ ] **P1 · L** Write end-to-end tests (Playwright) for: login, create from template, tag, file, share, search, edit, restore, export
-- [ ] **P1 · M** Check search speed with 10,000 generated notes (target under 500 ms)
-- [ ] **P1 · S** Check the app in current Chrome, Edge, Safari and Firefox, and on a phone-sized viewport
+- [ ] **P1 · M** Write frontend component tests for the editor, autosave state and folder tree — Approach 3
+- [ ] **P1 · L** Write end-to-end tests (Playwright) for: login, create from template, tag, file, share, search, edit, restore, export — Approach 3
+- [ ] **P1 · M** Check search speed with 10,000 generated notes (target under 500 ms) — Approach 3
+- [ ] **P1 · S** Check the app in current Chrome, Edge, Safari and Firefox, and on a phone-sized viewport — Approach 2
 - [ ] **P1 · S** Test a backup and restore round trip on a clean machine
-- [ ] **P1 · M** Walk through every acceptance criterion in spec section 7 and record the result
+- [ ] **P1 · M** Walk through every acceptance criterion in spec section 7 and record the result — Approach 2
 
 ## Phase 5: Documentation
 
