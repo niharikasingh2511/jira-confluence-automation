@@ -45,3 +45,8 @@ When asked to back up the SQLite database, read the file completely and follow i
 When asked for task counts or effort estimates from the backlog, read the file completely and follow it:
 - 'use-backlog-summary.agent.md' — Run `tools/backlog_summary.py`, report tasks and days by phase, priority or size
 - Keywords: how many tasks, effort, estimate, days remaining, backlog summary
+
+## Validating backlog formatting
+When asked to validate backlog checklist formatting, read the file completely and follow it:
+- 'validate-backlog.agent.md' — Run `tools/validate_backlog.py` and report per-file JSON results
+- Keywords: validate backlog, backlog formatting, checklist validation

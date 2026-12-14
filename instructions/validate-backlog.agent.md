@@ -1,0 +1,7 @@
+- Validate `docs/backlog.md` task-list formatting without editing the backlog.
+- Use `python3 tools/validate_backlog.py docs/backlog.md`; pass additional backlog files as separate arguments when requested.
+- Process each file independently and inspect every Markdown checklist item.
+- Require each checklist item to match `- [ ] **P0 · S** Description`, with `P0`–`P2`, `S`–`L`, and a non-empty description; accept `x` or `X` for completed items.
+- If a checklist item contains an `Approach N` label, accept only approaches 2 and 3.
+- Report the tool's JSON output, including each file's status, checklist item count, and line-numbered errors.
+- Do not infer missing requirements, repair files, or change checklist states; return exit status 1 as a validation failure.
