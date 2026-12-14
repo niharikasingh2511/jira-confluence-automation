@@ -70,6 +70,7 @@ tests must follow.
 
 - Frontend: React 18 with Vite.
 - Backend: Node.js with Express.
+- Language: TypeScript for frontend and backend code.
 - Database: PostgreSQL 15, run via Docker.
 - Keep configuration environment-specific and document required variables
   without committing secret values.
@@ -96,5 +97,11 @@ tests must follow.
 - When a requirement conflicts with this constitution, resolve the conflict
   before implementation rather than weakening a principle implicitly.
 
-**Version:** 1.0.0
-**Status:** Initial
+## Amendment History
+
+- **1.1.0 (2026-12-14)**: Added TypeScript as a proposed language constraint
+  to make the typed-code principle concrete for this MVP. Owner approval is
+  pending.
+
+- **Version**: 1.1.0
+- **Status**: Amended (proposed)

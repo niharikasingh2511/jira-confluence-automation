@@ -1,169 +1,193 @@
-# Feature Specification: Jira/Confluence Automation
+# Feature Specification: Jira/Confluence Automation MVP
 
-**Feature Branch**: `[001-jira-confluence-automation]`
+**Feature Branch**: `[001-jira-confluence-mvp]` *(proposed identifier)*
 
 **Created**: 2026-12-14
 
-**Status**: Draft
+**Status**: Draft — proposed defaults pending owner confirmation
 
 **Input**: User description: "Create a detailed SpecKit specification for my Jira/Confluence automation project. Tech stack: React 18 + Vite frontend, Node.js + Express backend, PostgreSQL 15 database via Docker."
 
 ## Scope
 
-This draft assumes the product is a web application that lets an authorized
-operator run repeatable, user-initiated automations across Jira and Confluence.
-The initial workflows are creating Jira issues, creating Confluence pages, and
-linking the resulting records. The exact workflows and integration model have
-not yet been provided; assumption-based requirements below need review before
-implementation.
+This draft defines a single-organization web application for authenticated
+operators to create Jira issues, create Confluence pages, and link an issue to
+a page. These product choices are proposed defaults based only on the project
+name and supplied technology stack; they are not confirmed stakeholder
+requirements. See [clarify.md](./clarify.md) for the complete decision record.
+Before implementation, each independently deployable workflow will receive a
+focused Spec Kit feature specification.
 
 ### In Scope for the Assumed MVP
 
-- Connect and validate Jira and Confluence accounts.
-- Create Jira issues and Confluence pages using guided forms or reusable
-  templates.
-- Preview intended changes before submitting them.
-- Link related Jira issues and Confluence pages.
-- Show outcomes and a history of automation runs.
+- Authenticate application users through the organization's existing OIDC
+  identity provider, with Admin and Operator roles.
+- Maintain one shared Jira Cloud connection and one shared Confluence Cloud
+  connection for one organization.
+- Create Jira issues and Confluence pages using guided forms or published,
+  versioned templates.
+- Preview and explicitly confirm each external write.
+- Add a Jira remote link from an accessible Jira issue to an accessible
+  Confluence page.
+- Show run outcomes and retain sanitized run history for 90 days.
 
 ### Out of Scope for the Assumed MVP
 
+- Jira/Confluence Data Center, multiple sites, and multiple organizations.
 - Unattended or schedule-triggered automation.
 - General-purpose workflow authoring, arbitrary scripting, or a rules engine.
 - Continuous, bidirectional synchronization between Jira and Confluence.
-- Bulk changes to existing records.
-- Support for Jira/Confluence Data Center until the target deployment is
-  confirmed.
+- Bulk changes, updates to existing Jira issues or Confluence pages, comments,
+  attachments, and issue status transitions.
+- Reciprocal Confluence-page edits when adding a Jira link, and unlinking.
+- AI-generated or automatically inferred issue/page content.
 
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Connect Jira and Confluence (Priority: P1)
 
-As an authorized operator, I want to connect the Jira and Confluence
-environments used by my team so that I can run automations with the correct
-permissions.
+As an Admin, I want to configure shared Jira Cloud and Confluence Cloud
+connections so that authorized Operators can run workflows using the
+organization's approved integration identities.
 
 **Why this priority**: A working, appropriately permissioned connection is a
 prerequisite for every integration workflow.
 
-**Independent Test**: Using test accounts or service mocks, an operator can
-configure each connection, validate access, and see an actionable result
-without exposing credentials.
+**Independent Test**: Using a non-production Atlassian site, an Admin can
+authorize each connection, validate authentication and accessible resources,
+and verify that Operators cannot view or change connection secrets.
 
 **Acceptance Scenarios**:
 
-1. **Given** valid connection details with the required permissions, **When**
-   the operator validates the connection, **Then** the application reports
-   which service is connected and which required capabilities are available.
-2. **Given** invalid, expired, or insufficient credentials, **When** the
-   operator validates the connection, **Then** the application reports a
-   safe, actionable error and does not display or log the credential.
-3. **Given** a saved connection, **When** the operator views its settings,
-   **Then** secret values are not returned or shown in full.
+1. **Given** an Admin authenticated through the organization's OIDC provider,
+   **When** the Admin authorizes a Jira or Confluence Cloud connection,
+   **Then** the application validates authentication and lists only resources
+   accessible to that integration identity.
+2. **Given** an expired, revoked, or insufficient connection, **When** an
+   Admin validates it, **Then** the application shows the connection state and
+   a safe next step without exposing a token.
+3. **Given** a saved shared connection, **When** an Operator views settings,
+   **Then** the Operator cannot retrieve or change credentials.
+4. **Given** a user not assigned the Admin or Operator role, **When** they
+   access the application, **Then** the request is denied.
+5. **Given** an Operator is removed from the IdP-managed group, **When** they
+   next access the application, **Then** their application access is denied
+   and their existing run records remain subject to the 90-day retention
+   policy.
 
 ### User Story 2 - Create a Jira issue (Priority: P1)
 
-As an authorized operator, I want to create a Jira issue from a guided form
-or template so that routine issue creation is consistent and repeatable.
+As an Operator, I want to create a Jira issue from a guided form or published
+template so that routine issue creation is consistent and repeatable.
 
 **Why this priority**: Issue creation is an assumed core Jira automation
 workflow and provides standalone value.
 
-**Independent Test**: With a connected Jira test environment, an operator can
-preview and submit one valid issue, then verify the created issue and its
-reported link.
+**Independent Test**: With a connected non-production Jira Cloud site, an
+Operator can prepare, preview, confirm, and verify one supported issue.
 
 **Acceptance Scenarios**:
 
-1. **Given** a valid connection and an accessible project, **When** the
-   operator selects a project and enters the required issue fields, **Then**
-   the application validates the input and shows a preview before submission.
-2. **Given** a previewed issue, **When** the operator confirms creation,
-   **Then** the application submits one issue and displays its key and link.
-3. **Given** missing or invalid required fields, **When** the operator
-   requests a preview or submission, **Then** the application identifies the
-   fields to correct and does not create an issue.
-4. **Given** the external service rejects the request, **When** submission
-   completes, **Then** the application reports failure without presenting the
-   issue as successfully created.
+1. **Given** an accessible project and issue type, **When** the Operator
+   supplies a summary and optional supported fields, **Then** the application
+   validates them and previews the destination and final values.
+2. **Given** a valid preview, **When** the Operator confirms within five
+   minutes, **Then** the application rechecks access, creates the issue once
+   for that request ID, and displays its key and URL when returned.
+3. **Given** the selected project requires a field the application does not
+   support, **When** the Operator previews the issue, **Then** submission is
+   blocked and the unsupported requirement is explained.
+4. **Given** an expired preview or changed project metadata, **When** the
+   Operator submits, **Then** the application requires an updated preview.
+5. **Given** Jira rejects the request, **When** submission completes, **Then**
+   the application reports the failure and does not present the issue as
+   successfully created.
 
 ### User Story 3 - Create a Confluence page (Priority: P1)
 
-As an authorized operator, I want to create a Confluence page in a selected
-space from a guided form or template so that project documentation follows a
+As an Operator, I want to create a Confluence page in a selected space from
+Markdown or a published template so that project documentation follows a
 consistent structure.
 
 **Why this priority**: Page creation is the assumed core Confluence workflow
 and can be tested independently of Jira issue creation.
 
-**Independent Test**: With a connected Confluence test environment, an
-operator can preview and submit one page, then verify the page title,
-destination space, and reported link.
+**Independent Test**: With a connected non-production Confluence Cloud site,
+an Operator can prepare, preview, confirm, and verify one page.
 
 **Acceptance Scenarios**:
 
-1. **Given** a valid connection and an accessible space, **When** the
-   operator enters a title and page content, **Then** the application shows a
-   preview with the selected destination before submission.
-2. **Given** a valid preview, **When** the operator confirms page creation,
-   **Then** the application creates one page and displays its link.
-3. **Given** the operator lacks permission to create pages in the selected
-   space, **When** the operator submits, **Then** the application reports the
-   permission failure and does not report success.
-4. **Given** content that cannot be represented by the supported page format,
-   **When** the operator previews it, **Then** the application explains the
-   unsupported content before any external change is made.
+1. **Given** an accessible space, **When** the Operator enters a title and
+   Markdown body or chooses a published template, **Then** the application
+   shows a sanitized preview with the destination space.
+2. **Given** a valid preview, **When** the Operator confirms within five
+   minutes, **Then** the application rechecks access, creates the page, and
+   displays its URL when returned.
+3. **Given** missing required template values or unsupported Markdown,
+   **When** the Operator previews the page, **Then** the application identifies
+   the problem and does not submit the page.
+4. **Given** the selected space is inaccessible or the connection is revoked,
+   **When** the Operator submits, **Then** the application reports failure
+   without claiming that the page was created.
 
 ### User Story 4 - Link a Jira issue and Confluence page (Priority: P2)
 
-As an authorized operator, I want to associate a Jira issue with a Confluence
-page so that related work and documentation can be found from either record.
+As an Operator, I want to add a Jira link to a Confluence page from a Jira
+issue so that the documentation can be opened from the issue.
 
 **Why this priority**: Linking joins the two services and completes the
 assumed cross-product workflow, but each create workflow is independently
 useful.
 
-**Independent Test**: Given existing records and sufficient permissions, an
-operator can request a link and verify that the relationship is visible in the
-supported destination or destinations.
+**Independent Test**: Given an accessible Jira issue and Confluence page, an
+Operator can preview and confirm a remote link and verify that it appears on
+the Jira issue and in the application run result.
 
 **Acceptance Scenarios**:
 
-1. **Given** an accessible issue and page, **When** the operator previews a
-   link operation, **Then** the application identifies both records and the
-   intended relationship.
-2. **Given** a valid preview, **When** the operator confirms the link,
-   **Then** the application reports the result and provides links to both
-   records.
-3. **Given** one side of the operation succeeds and the other fails, **When**
-   the run completes, **Then** the application reports the partial outcome
-   and does not imply that the relationship is complete.
+1. **Given** an accessible Jira issue and Confluence page, **When** the
+   Operator previews a link, **Then** the application identifies the Jira
+   issue, page URL, and intended Jira remote link.
+2. **Given** a valid preview, **When** the Operator confirms within five
+   minutes, **Then** the application rechecks access and creates the remote
+   link on the Jira issue.
+3. **Given** Jira may have accepted the link but the response is lost,
+   **When** the run completes, **Then** the application marks it uncertain
+   and does not automatically submit the link again.
 
 ### User Story 5 - Review automation results (Priority: P2)
 
-As an authorized operator, I want to review the status and outcome of my
+As an Operator, I want to review the status and outcome of my
 automation runs so that I can tell what changed and safely decide what to do
 next.
 
 **Why this priority**: Clear outcomes are necessary to operate integrations
-reliably, especially when an external service is unavailable or a run is only
-partially successful.
+reliably, especially when an external service is unavailable or a write
+outcome cannot be verified.
 
-**Independent Test**: Run successful, failed, and partially successful
-workflows against controlled test services and verify their status, summary,
-and safe error details in the run history.
+**Independent Test**: Run successful, failed, and uncertain operations against
+controlled test services and verify their status, summary, and safe error
+details in the run history.
 
 **Acceptance Scenarios**:
 
-1. **Given** a completed run, **When** the operator opens its result, **Then**
-   the application shows the requested operation, final status, affected
-   record links when available, and a useful summary.
-2. **Given** a failed or partial run, **When** the operator reviews the
-   result, **Then** the application distinguishes confirmed changes from
-   changes that did not complete and provides a safe next step.
-3. **Given** an error response containing credentials or sensitive content,
-   **When** the result is stored or displayed, **Then** sensitive values are
-   redacted.
+1. **Given** a completed run, **When** its initiating Operator opens the
+   result, **Then** the application shows the action, status, safe summary,
+   correlation ID, and returned record references.
+2. **Given** an Admin opens run history, **When** the history is displayed,
+   **Then** it includes runs from all users; an Operator can see only their own
+   runs.
+3. **Given** a failed or uncertain run, **When** the user reviews the result,
+   **Then** the application distinguishes known failures from unverified
+   external effects and explains the safe next action.
+4. **Given** a run is older than 90 days, **When** retention cleanup runs,
+   **Then** the run record is deleted.
+5. **Given** an error contains credentials or external content, **When** the
+   result is stored or shown, **Then** secrets and content bodies are omitted
+   or redacted.
+6. **Given** a run is uncertain, **When** the Operator verifies the outcome
+   in Atlassian, **Then** they can attach the discovered record reference or
+   close the run as unresolved without marking it successful.
 
 ### Edge Cases
 
@@ -173,11 +197,13 @@ and safe error details in the run history.
 - An external service times out after accepting a write, leaving the outcome
   uncertain; retrying must not silently create a duplicate.
 - Jira or Confluence rate-limits a request or is temporarily unavailable.
-- A create operation succeeds but a subsequent link operation fails.
-- A request is submitted more than once, or two operators submit equivalent
-  operations concurrently.
+- A confirmed write is submitted again with the same request ID, or two
+  operators separately confirm equivalent operations concurrently.
+- A write succeeds remotely but the application cannot persist or receive the
+  result; the run must be reconciled as uncertain.
 - The external service returns incomplete, unexpected, or oversized data.
 - A template contains missing, malformed, or unsupported placeholders.
+- Markdown contains raw HTML, macros, or attachments, which are not supported.
 - The application database is unavailable while a run is being recorded.
 - A user attempts to access another user's connection or run without
   authorization.
@@ -186,121 +212,197 @@ and safe error details in the run history.
 
 ### Functional Requirements
 
-- **FR-001**: System MUST allow an authorized operator to configure and
-  validate connections to Jira and Confluence.
-- **FR-002**: System MUST use credentials with the minimum permissions required
-  for the selected operations and MUST NOT expose secret values to the
-  browser, API responses, logs, or run history.
-- **FR-003**: System MUST allow an operator to select an accessible Jira
-  project and prepare an issue using the fields required by that project.
-- **FR-004**: System MUST validate required inputs and show a preview of the
-  intended issue before any create operation.
-- **FR-005**: System MUST create a Jira issue only after explicit operator
-  confirmation and MUST show the resulting issue key and link when available.
-- **FR-006**: System MUST allow an operator to select an accessible Confluence
-  space and prepare a page with a title and supported content.
-- **FR-007**: System MUST show a page preview and require explicit operator
-  confirmation before creating the page.
-- **FR-008**: System MUST show the resulting page link when creation succeeds.
-- **FR-009**: System MUST allow an operator to select an existing Jira issue
-  and Confluence page and preview a linking operation before confirmation.
-- **FR-010**: System MUST report success, failure, or partial completion
-  accurately for every submitted run.
-- **FR-011**: System MUST retain a run history containing the operation,
-  initiating user, timestamps, status, safe summary, and references to
-  affected external records. Retention period requires clarification.
-- **FR-012**: System MUST provide access controls for connections, templates,
-  and run history so users cannot access data outside their authorization.
-- **FR-013**: System MUST handle external-service timeouts, rate limits,
-  authentication errors, permission errors, and validation errors explicitly.
-- **FR-014**: System MUST retry a write only when it can determine that retry
-  is safe; otherwise it MUST report an uncertain outcome and avoid an
-  automatic duplicate submission.
-- **FR-015**: System MUST paginate external-service results where required and
-  MUST NOT assume a single response contains every available project or space.
-- **FR-016**: System MUST sanitize or safely encode user-provided and
-  externally returned content before rendering it in the application.
-- **FR-017**: System MUST record sufficient diagnostic context to investigate
-  failures while redacting credentials and avoiding unnecessary sensitive
-  content.
-- **FR-018**: System MUST make operations independently testable without
-  requiring production Jira or Confluence access.
+- **FR-001**: System MUST authenticate users through the organization's
+  OpenID Connect identity provider, map IdP-managed groups or an allow-list to
+  Admin and Operator roles, and deny access to users outside those groups.
+- **FR-002**: System MUST allow Admins to configure, validate, and revoke one
+  shared Jira Cloud integration identity and one shared Confluence Cloud
+  integration identity using Atlassian OAuth 2.0 3LO. If authorization is
+  revoked, the connection MUST be marked unavailable until reauthorized by
+  an active Admin.
+- **FR-003**: System MUST list only projects, issue types, and spaces
+  accessible to the configured Atlassian integration identities.
+- **FR-004**: System MUST allow an Operator to prepare a Jira issue with a
+  project, issue type, summary, and optional description, priority, assignee,
+  and labels when supported by the project.
+- **FR-005**: System MUST discover required Jira fields and block submission
+  when the selected project requires a field the application does not
+  support.
+- **FR-006**: System MUST allow an Operator to prepare a Confluence page with
+  a title and Markdown body in the root of a selected space. Supported
+  Markdown includes headings, paragraphs, emphasis, links, ordered/unordered
+  lists, blockquotes, inline code, and fenced code blocks; raw HTML, macros,
+  and attachments are unsupported.
+- **FR-007**: System MUST allow Admins to create, update, publish, and retire
+  shared, versioned templates and Operators to use published versions.
+- **FR-008**: System MUST support named, operator-filled template fields and
+  MUST reject missing required values; it MUST NOT execute template scripts
+  or expressions.
+- **FR-009**: System MUST show a preview of the destination and final values
+  (including selected template/version and content) for every external write
+  and require explicit confirmation within five minutes. Editing any input
+  invalidates the preview and requires a new one.
+- **FR-010**: System MUST revalidate application authorization, Atlassian
+  access, and relevant target metadata before performing a confirmed write.
+- **FR-011**: System MUST create a Jira issue or Confluence page only after
+  confirmation and show the external record identifier and URL when returned.
+- **FR-012**: System MUST allow an Operator to link an accessible Confluence
+  page to an accessible Jira issue by adding a Jira remote link; it MUST NOT
+  edit the Confluence page to add a reciprocal link.
+- **FR-013**: System MUST report each run as pending, running, succeeded,
+  failed, or uncertain. For non-success states, it MUST show a safe error
+  category, corrective step, correlation ID, and whether retry is safe.
+- **FR-014**: System MUST retain run metadata for 90 days and delete it after
+  expiry; Operators can view their own runs and Admins can view all runs.
+  When a user is deactivated, replace their display identity with a non-PII
+  deactivated-user identifier.
+- **FR-015**: System MUST keep template versions immutable for runs that have
+  already been previewed or submitted.
+- **FR-016**: System MUST deduplicate a repeated submission carrying the same
+  application-generated request ID and return the associated run rather than
+  creating a second operation. The UI MUST disable repeat submission while
+  that request is pending.
+- **FR-017**: System MUST provide access controls so users cannot retrieve
+  connections, templates, or run history outside their assigned role and
+  ownership.
+- **FR-018**: System MUST let an Operator reconcile an uncertain run by
+  attaching a verified external record reference or closing the run as
+  unresolved with a duplicate-risk warning; closing it MUST NOT report
+  success.
+
+### Quality Requirements
+
+- **NFR-001 — Credential security**: System MUST store OAuth tokens encrypted
+  at rest using an application-controlled key supplied outside source control
+  (for example, as a Docker secret), support the provider's refresh-token
+  rotation and application-key rotation with documented re-encryption, and
+  never expose credentials to the browser, logs, API responses, or run
+  history. Revoking a connection MUST revoke and delete its stored tokens.
+- **NFR-002 — Least privilege and access checks**: System MUST use supported
+  Atlassian APIs and minimum required permissions. It MUST check application
+  authorization at preview and submission, refresh available target metadata
+  at preview, and enforce Atlassian write permission through the external
+  operation at submission.
+- **NFR-003 — External-service reliability**: System MUST paginate where
+  required and handle authentication, permission, validation, timeout, and
+  rate-limit responses explicitly. External requests MUST time out after 30
+  seconds. Read-only requests MAY be retried at most twice for transient
+  network errors, HTTP 429, and HTTP 5xx responses, honoring `Retry-After`.
+- **NFR-004 — Safe retries**: System MAY retry a write only when an external
+  response proves that no side effect occurred. It MUST NOT automatically
+  retry an ambiguous write; it MUST mark the operation uncertain and require
+  reconciliation before another write.
+- **NFR-005 — Content safety and privacy**: System MUST sanitize or safely
+  encode user and external content before rendering. Run history and logs MUST
+  exclude credentials and full issue/page request or response bodies.
+- **NFR-006 — Persistence and recovery**: System MUST persist run intent
+  before an external write and MUST NOT start writes while PostgreSQL is
+  unavailable. Runs with an unrecorded result MUST be reconciled as uncertain.
+  A run MUST finish within two minutes; a pre-write timeout fails without
+  writing, while a write timeout is uncertain. After recovery, any run left
+  running beyond its lease MUST be marked uncertain for reconciliation.
+- **NFR-007 — Performance and capacity**: System MUST support one organization,
+  up to 10 users, one site per Atlassian product, 100 runs per day, and five
+  concurrent runs. App-only requests MUST meet a p95 response time below two
+  seconds, excluding external-service latency.
+- **NFR-008 — Deployment and durability**: System MUST run the frontend,
+  backend, and PostgreSQL 15 using Docker Compose for the initial single-host
+  deployment. PostgreSQL data MUST persist across restarts. Provide daily
+  backups and documented restore steps targeting an RPO of 24 hours and RTO
+  of four hours. Use versioned, explicit database migrations and document
+  runtime configuration. TLS termination is provided by the host's reverse
+  proxy; the organization operates the host and the MVP has no uptime SLA.
+- **NFR-009 — Accessibility**: The responsive web interface MUST target WCAG
+  2.1 AA and support the latest stable Chrome, Edge, Firefox, and Safari
+  releases on desktop and mobile at release time.
+- **NFR-010 — Testability**: All core behavior MUST be testable with
+  deterministic mocks and repeatable fixtures. Provider API contracts MUST
+  be tested against fixtures; release smoke tests MUST use dedicated
+  non-production Jira and Confluence Cloud sites, never production data.
+- **NFR-011 — Observability**: System MUST provide health checks and structured
+  logs with run correlation IDs, while redacting credentials and sensitive
+  content. Operators report support issues to an Admin using the correlation
+  ID; automatic alerting is out of scope for v1.
 
 ### Key Entities
 
-- **Operator**: A person authorized to use the application; identity provider,
-  role model, and account lifecycle need clarification.
-- **Integration Connection**: A configured connection to a Jira or Confluence
-  site, including non-secret site information, validation status, and a
-  protected credential reference.
-- **Automation Template**: A reusable definition of fields and content used
-  to prepare a supported operation.
-- **Automation Run**: One operator-initiated operation with timestamps,
-  initiating operator, requested action, status, and safe diagnostic summary.
-- **External Record Reference**: A reference to a Jira issue or Confluence
-  page, including its service, stable identifier, display key or title, and
-  URL.
-- **Run Result**: The outcome of an individual step in a run, including
-  success, failure, or uncertainty and any resulting external record
-  reference.
+- **Application User**: An OIDC-authenticated person assigned the Admin or
+  Operator role.
+- **Integration Connection**: An Admin-managed shared connection to one
+  Atlassian Cloud product, with non-secret site metadata, validation state,
+  and a protected token reference.
+- **Automation Template**: A shared, versioned set of supported fields and
+  operator-filled placeholders for creating an issue or page.
+- **Automation Run**: One confirmed operation with a unique request ID,
+  initiating user, timestamps, action, state, target identifiers, and safe
+  diagnostic summary.
+- **External Record Reference**: A Jira issue or Confluence page reference
+  containing product, stable ID, display key/title, and URL.
+- **Run Step**: A single external operation within a run, with its outcome
+  and any external record reference.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: In the acceptance test suite, an authorized operator can validate
-  each configured service connection and distinguish valid access from
-  invalid credentials and insufficient permissions.
-- **SC-002**: In controlled integration tests, each confirmed valid create
-  operation produces exactly one external record, and the application shows
-  the record reference returned by the service.
-- **SC-003**: In acceptance tests, no external create or link operation occurs
-  before the operator confirms its preview.
-- **SC-004**: For every tested success, failure, timeout, and partial-failure
-  case, the displayed run status matches the externally verified outcome.
-- **SC-005**: Security tests confirm that unauthorized users cannot retrieve
-  connections or run details and that credentials are absent from client
-  responses and application logs.
-- **SC-006**: In tests of repeated submissions and uncertain write outcomes,
-  the system does not automatically create a duplicate when the first
-  operation's result cannot be established.
+- **SC-001**: Acceptance tests verify OIDC sign-in, Admin/Operator
+  authorization, connection validation, issue creation, page creation, and
+  Jira remote linking against mocks and non-production Cloud sites.
+- **SC-002**: Replaying a submission with the same request ID returns the
+  original run and does not issue a second external write; a newly confirmed
+  run is treated as a distinct operation.
+- **SC-003**: Tests verify that no external write occurs before confirmation,
+  and that expired previews or changed permissions require a new preview.
+- **SC-004**: For every tested success, rejection, timeout, rate limit, and
+  uncertain write, the displayed state matches the verified outcome and
+  provides a safe next action.
+- **SC-005**: Security tests verify role-based access and confirm that
+  credentials and page/issue content bodies do not appear in client responses,
+  run history, or application logs.
+- **SC-006**: Load tests verify the assumed capacity of 10 users, 100 runs per
+  day, and five concurrent runs, with app-only requests below two seconds at
+  p95.
+- **SC-007**: Retention tests verify run records are removed after 90 days;
+  recovery exercises verify daily backup restoration against the proposed
+  24-hour RPO and four-hour RTO.
+- **SC-008**: Accessibility checks verify keyboard operation and WCAG 2.1 AA
+  conformance for critical workflows on supported browsers.
 
 ## Assumptions
 
-- **A-001**: The product is a web application for authorized human operators;
-  it is not an unattended workflow engine in its first release.
-- **A-002**: The first release targets Jira Cloud and Confluence Cloud. Support
-  for Data Center deployments is not included until confirmed.
-- **A-003**: The first release provides manual workflows for creating Jira
-  issues, creating Confluence pages, and linking them. These workflows are
-  reasonable defaults inferred from the project name, not confirmed
-  requirements.
-- **A-004**: Operators can choose from configured projects and spaces and
-  have permission to perform the requested operation in the external service.
-- **A-005**: The application will use an approved secure credential-storage
-  mechanism. The specific authentication flow and storage design are
-  implementation-plan decisions.
-- **A-006**: Run history is needed for operational feedback, but its retention
-  duration and whether it stores request or response content are undecided.
-- **A-007**: Bulk operations, scheduled triggers, bidirectional synchronization,
-  and arbitrary user-authored scripts are excluded from the initial scope.
-- **A-008**: The required technology stack is React 18 with Vite, Node.js with
-  Express, and PostgreSQL 15 via Docker, as specified by the user.
-
-### Needs Clarification Before Planning
-
-- Is the target Jira/Confluence deployment Cloud, Data Center, or both?
-- Which exact Jira and Confluence workflows should the first release automate?
-- Should a created issue or page be created alone, or are there required
-  multi-step templates and field mappings?
-- Which authentication approach is approved, and are connections shared by
-  the organization or owned by individual operators?
-- Who may configure connections, create templates, run automations, and view
-  run history?
-- Is the application for one organization/site or multiple independent
-  organizations/sites?
-- What data may be retained in run history, and for how long?
-- Should the product support bulk operations, scheduled triggers, or retries
-  initiated by an operator?
-- What are the expected user count, deployment environment, and availability
-  targets?
+- **A-001**: The MVP is an operator-driven web application; it does not
+  automatically infer content, run on a schedule, or synchronize records.
+- **A-002**: The MVP supports one organization, one Jira Cloud site, and one
+  Confluence Cloud site; Data Center and multiple sites are excluded.
+- **A-003**: The MVP includes independent Jira issue creation, Confluence page
+  creation, and one-way Jira remote linking to a Confluence page.
+- **A-004**: Application identity uses the organization's existing OIDC
+  provider. Admins manage connections and templates; Operators run workflows
+  and see their own run history.
+- **A-005**: Jira and Confluence connections use Admin-managed OAuth
+  integration identities with minimum permissions. Tokens are encrypted in
+  PostgreSQL and the encryption key is supplied outside source control.
+- **A-006**: Jira issue fields are limited to project, issue type, summary,
+  description, priority, assignee, and labels. Unsupported required fields
+  block creation.
+- **A-007**: Confluence pages use sanitized Markdown in a selected space's
+  root. Templates are shared, Admin-managed, versioned, and limited to
+  operator-filled placeholders.
+- **A-008**: Every external write is previewed, explicitly confirmed, and
+  revalidated within five minutes. Repeated request IDs are deduplicated;
+  ambiguous write outcomes are not retried automatically.
+- **A-009**: Run records contain metadata and sanitized errors only, are
+  visible to the initiating Operator and Admins, and expire after 90 days.
+- **A-010**: The initial target is 10 users, 100 runs per day, five concurrent
+  runs, and app-only p95 latency below two seconds.
+- **A-011**: Docker Compose runs the React/Vite frontend, Express backend, and
+  PostgreSQL 15 for a single-host deployment. Daily backups target a 24-hour
+  RPO and four-hour RTO.
+- **A-012**: Frontend and backend code use TypeScript; the UI targets WCAG 2.1
+  AA and current desktop and mobile browsers.
+- **A-013**: Automated tests use deterministic mocks and dedicated
+  non-production Atlassian Cloud sites maintained by project Admins;
+  production credentials/data are never used in automated tests.
+- **A-014**: All product decisions above are proposed defaults derived from
+  the project name and supplied stack, not user-confirmed requirements. The
+  owner should approve or revise them before implementation.
